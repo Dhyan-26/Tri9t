@@ -10,6 +10,8 @@ class DBNode(Base):
 
     heading = Column(String)
 
+    section_number = Column(String)
+
     level = Column(Integer)
 
     body = Column(Text)

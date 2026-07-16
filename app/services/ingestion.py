@@ -16,11 +16,35 @@ def ingest_document(pdf_path, document_name, version_number):
         print("Parsing PDF...")
         nodes = parse_pdf(pdf_path)
 
-        # Create document
-        document = Document(name=document_name)
-        db.add(document)
-        db.commit()
-        db.refresh(document)
+        # Check if the document already exists
+        document = (
+        db.query(Document)
+        .filter(Document.name == document_name)
+        .first()
+        )
+
+    # Create it only if it doesn't exist
+        if document is None:
+            document = Document(name=document_name)
+
+            db.add(document)
+            db.commit()
+            db.refresh(document)
+
+        # Check if this version already exists
+        existing_version = (
+            db.query(Version)
+            .filter(
+                Version.document_id == document.id,
+                Version.version_number == version_number
+            )
+            .first()
+        )
+
+        if existing_version is not None:
+            raise ValueError(
+                f"Version {version_number} already exists for {document_name}."
+            )
 
         # Create version
         version = Version(
@@ -36,7 +60,9 @@ def ingest_document(pdf_path, document_name, version_number):
         for node in nodes:
             save_tree(db, node, version.id)
 
-        print("Document successfully ingested!")
+        print(
+            f"Document '{document_name}' version {version_number} ingested successfully!"
+        )
 
     finally:
         db.close()
