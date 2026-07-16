@@ -50,3 +50,8 @@ def compare_versions(old_map, new_map):
             result["deleted"].append(section)
     
     return result
+
+def compare_document_versions(db, old_version, new_version):
+    old_map = get_version_map(db, old_version)
+    new_map = get_version_map(db, new_version)
+    return compare_versions(old_map, new_map)
