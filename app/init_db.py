@@ -6,6 +6,7 @@ from app.models.version import Version
 from app.models.db_node import DBNode
 from app.models.selection import Selection
 from app.models.selection_node import SelectionNode
+from app.models.generation import Generation
 
 
 def init_db():

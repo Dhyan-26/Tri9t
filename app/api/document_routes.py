@@ -10,6 +10,12 @@ from app.database import get_db
 from app.services.document_service import get_all_documents
 from app.schemas.selection_schema import SelectionRequest
 from app.services.selection_service import create_selection
+from app.services.selection_service import get_selection
+from app.schemas.generation_schema import GenerationRequest
+from app.schemas.generation_schema import GenerationResponse
+from app.services.generation_service import generate_from_selection
+from app.services.generation_service import get_generation
+
 
 router = APIRouter()
 
@@ -59,3 +65,39 @@ def create_selection_api(
         "selection_id": selection_id,
         "message": "Selection created successfully."
     }
+
+@router.get(
+    "/selection/{selection_id}",
+    response_model=list[NodeResponse]
+)
+def get_selection_api(
+    selection_id: int,
+    db: Session = Depends(get_db)
+):
+    return get_selection(db, selection_id)
+
+@router.post("/generate")
+def generate_api(
+    request: GenerationRequest,
+    db: Session = Depends(get_db)
+):
+
+    generation_id = generate_from_selection(
+        db,
+        request.selection_id
+    )
+
+    return {
+        "generation_id": generation_id,
+        "message": "Test cases generated successfully."
+    }
+
+@router.get(
+    "/generation/{generation_id}",
+    response_model=GenerationResponse
+)
+def get_generation_api(
+    generation_id: int,
+    db: Session = Depends(get_db)
+):
+    return get_generation(db, generation_id)
