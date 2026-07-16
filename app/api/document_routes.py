@@ -8,6 +8,8 @@ from app.schemas.version_schema import VersionComparisonResponse
 from app.services.version_service import compare_document_versions
 from app.database import get_db
 from app.services.document_service import get_all_documents
+from app.schemas.selection_schema import SelectionRequest
+from app.services.selection_service import create_selection
 
 router = APIRouter()
 
@@ -41,3 +43,19 @@ def compare_versions_api(
     db: Session = Depends(get_db)
 ):
     return compare_document_versions(db, old, new)
+
+@router.post("/selection")
+def create_selection_api(
+    request: SelectionRequest,
+    db: Session = Depends(get_db)
+    ):
+    selection_id = create_selection(
+        db,
+        request.version_id,
+        request.node_ids
+    )
+
+    return {
+        "selection_id": selection_id,
+        "message": "Selection created successfully."
+    }

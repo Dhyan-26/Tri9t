@@ -1,9 +1,11 @@
 from app.database import Base, engine
-
-# Import all models
+from app.models.selection import Selection
+from app.models.selection_node import SelectionNode
 from app.models.document import Document
 from app.models.version import Version
 from app.models.db_node import DBNode
+from app.models.selection import Selection
+from app.models.selection_node import SelectionNode
 
 
 def init_db():
