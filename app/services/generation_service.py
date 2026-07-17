@@ -6,6 +6,10 @@ from app.services.selection_service import build_selection_context
 from app.services.llm_service import generate_test_cases
 from app.models.generation import Generation
 from sqlalchemy import select
+from app.services.version_service import (
+    get_version_map,
+    compare_versions
+)
 
 def save_generation(
     db: Session,
@@ -100,3 +104,26 @@ def get_generation(db: Session, generation_id: int):
         .first()
     )
     
+def check_generation_stale(
+    db: Session,
+    generation_id: int,
+    old_version: int,
+    new_version: int
+):
+    old_map = get_version_map(db, old_version)
+    new_map = get_version_map(db, new_version)
+
+    comparison = compare_versions(old_map, new_map)
+
+    stale = is_generation_stale(
+        db,
+        generation_id,
+        comparison["modified"]
+    )
+
+    return {
+        "generation_id": generation_id,
+        "old_version": old_version,
+        "new_version": new_version,
+        "stale": stale
+    }

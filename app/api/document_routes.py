@@ -15,7 +15,9 @@ from app.schemas.generation_schema import GenerationRequest
 from app.schemas.generation_schema import GenerationResponse
 from app.services.generation_service import generate_from_selection
 from app.services.generation_service import get_generation
-
+from app.services.generation_service import check_generation_stale
+from app.schemas.generation_schema import StaleResponse
+from fastapi import APIRouter, Depends, HTTPException
 
 router = APIRouter()
 
@@ -100,4 +102,30 @@ def get_generation_api(
     generation_id: int,
     db: Session = Depends(get_db)
 ):
-    return get_generation(db, generation_id)
+    generation = get_generation(db, generation_id)
+
+    if generation is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Generation not found"
+        )
+
+    return generation
+
+
+@router.get(
+    "/generation/{generation_id}/stale",
+    response_model=StaleResponse
+)
+def generation_stale_api(
+    generation_id: int,
+    old_version: int,
+    new_version: int,
+    db: Session = Depends(get_db)
+):
+    return check_generation_stale(
+        db,
+        generation_id,
+        old_version,
+        new_version
+    )
